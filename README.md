@@ -1,5 +1,7 @@
 # Governance DAO
 
+[![CI](https://github.com/andreagnzz/governance-dao/actions/workflows/test.yml/badge.svg?branch=master)](https://github.com/andreagnzz/governance-dao/actions/workflows/test.yml)
+
 On-chain DAO governance system built with Solidity, OpenZeppelin v5.x, and Foundry.
 
 ## Architecture

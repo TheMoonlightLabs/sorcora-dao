@@ -1,0 +1,36 @@
+{
+  "network": "base-sepolia",
+  "chainId": 84532,
+  "rpcUrl": "https://sepolia.base.org",
+  "explorer": "https://sepolia.basescan.org",
+  "deployer": "0x7226E3DC3432B43157cfFbE571d686Ada178B769",
+  "deployedAt": "2026-12-28T03:24:03.143Z",
+  "contracts": {
+    "SorcoraToken": {
+      "address": "0x82e1526fea54542c772909e0eae1ac37040305da",
+      "txHash": "0x806714ab1ab80215f39e194d2ce1237cbe4780f1ed329b3045d77a7c6c081e33"
+    },
+    "SorcoraTimelock": {
+      "address": "0x5451d1d41caa3bbc7cfc5c0e0dd1146c479c7562",
+      "txHash": "0x99ff4413443c7ee94243083343da8ed51705da2b0d0ba37921293f75cfef67e1"
+    },
+    "SorcoraGovernor": {
+      "address": "0x02d8aa6416b335bfdf150c72d5bbfcf7fff0cfc3",
+      "txHash": "0xb21be33919abfd4d1307be39d6beda95ef961b757cd2fa5c3c7fb931fb04abb8"
+    }
+  },
+  "setupTxs": {
+    "grantProposer": "0x133300c0452dea4bcbc15d7d96af3ecacd9b96ffb1c08c90850af163db091df0",
+    "grantCanceller": "0x155391afbf9410341f226d31cbcf31b958785ab4d2851a269561394691967336",
+    "renounceAdmin": "0xd11721f17ae0cf7920c6d56a7417278bc24be4cb4a6d549abf2bcbe28041d8a5",
+    "fundTreasury": "0xba7f72cadc2d2e448b60287e8d8acfa73b2048b778765f0f1b7d328fd7f6fe2b",
+    "selfDelegate": "0x44cc045f6d7d9ad4618a70aeee83cb60ac056aa8b760693ef50b41d4901ff6f0"
+  },
+  "proposal1": {
+    "proposalId": "27322386775817516059892784974000096386741824309712327325348665377797638082156",
+    "proposalCount": 1,
+    "txHash": "0x243e29c9d4872c8310beffadb36d9a33c3f7aa5683a41b03ab17bbb153985be3",
+    "description": "SIP-1: Authorize 5,000 $SCR Genesis Builder & Auditor Grant from Sorcora Commons Treasury for Base Sepolia DAO integrations and verified smart-contract reviews."
+  },
+  "remainingEth": "0.000947501452352909"
+}

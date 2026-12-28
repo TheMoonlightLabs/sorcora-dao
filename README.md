@@ -1,33 +1,33 @@
-# Sorcora Commons DAO (`$SCR`) — Base Sepolia
+# Sorcora Commons DAO (`$SCR`) — Base Sepolia (`chainId: 84532`)
 
-Live public-testnet ERC-20Votes governance token, Timelock Treasury, and OpenZeppelin v5 Governor on **Base Sepolia** (Chain ID `84532`).
+OpenZeppelin v5 `ERC20Votes` + `Governor` + `TimelockController` DAO with 1-tx atomic faucet + auto-delegation, renounced deployer admin, and a live Cloudflare Worker Governance Portal ([app-dao.sorcora.com](https://app-dao.sorcora.com)).
 
-Forked and extended from [`andreagnzz/governance-dao`](https://github.com/andreagnzz/governance-dao) (MIT) with:
-- **1-tx Public Testnet Faucet + Auto-Delegation (`SorcoraToken.claim()`)**: Any wallet claims `1,000 $SCR` once (capped at 500 claims) and automatically self-delegates voting power in the same transaction.
-- **Indexer-Free Proposal Enumeration (`GovernorStorage`)**: Live RPC portals can enumerate every proposal directly from `https://sepolia.base.org` without an external subgraph.
-- **Base Sepolia L2 Timings & Security Hardening**: `votingDelay = 15 blocks` (~30s), `votingPeriod = 1800 blocks` (~60m), `proposalThreshold = 100 $SCR`, `quorum = 4%`, `timelockDelay = 60s`, `CANCELLER_ROLE` granted to Governor, and deployer `DEFAULT_ADMIN_ROLE` renounced.
+- **Live Governance Portal (1-Click MetaMask / EIP-1193 + JSON API):** https://app-dao.sorcora.com
+- **Published Field Report (Sorcora Press):** https://press.sorcora.com/articles/six-wallets-three-timelock-payouts-base-sepolia-dao
+- **Upstream Fork:** MIT-licensed `andreagnzz/governance-dao`
 
-## Live Base Sepolia Contracts (`chainId: 84532`)
+## Deployed Contracts (Base Sepolia `84532`)
 
-| Contract | Address | Explorer |
-|---|---|---|
-| **SorcoraToken (`$SCR`)** | `0x82e1526fea54542c772909e0eae1ac37040305da` | [BaseScan](https://sepolia.basescan.org/address/0x82e1526fea54542c772909e0eae1ac37040305da) |
-| **SorcoraTimelock (Treasury: 200,000 $SCR)** | `0x5451d1d41caa3bbc7cfc5c0e0dd1146c479c7562` | [BaseScan](https://sepolia.basescan.org/address/0x5451d1d41caa3bbc7cfc5c0e0dd1146c479c7562) |
-| **SorcoraGovernor** | `0x02d8aa6416b335bfdf150c72d5bbfcf7fff0cfc3` | [BaseScan](https://sepolia.basescan.org/address/0x02d8aa6416b335bfdf150c72d5bbfcf7fff0cfc3) |
+| Contract | Address | Notes |
+| :--- | :--- | :--- |
+| `SorcoraToken ($SCR)` | `0x82e1526fea54542c772909e0eae1ac37040305da` | `claim()` (`0x4e71d92d`) mints `1,000 $SCR` + auto-delegates (`255,000 $SCR` supply) |
+| `SorcoraTimelock` | `0x5451d1d41caa3bbc7cfc5c0e0dd1146c479c7562` | `182,500 $SCR` remaining; deployer `DEFAULT_ADMIN_ROLE` renounced |
+| `SorcoraGovernor` | `0x02d8aa6416b335bfdf150c72d5bbfcf7fff0cfc3` | `votingDelay=15`, `votingPeriod=1800`, `proposalThreshold=100 $SCR` |
 
-## Active Proposal: SIP-1
-- **Proposal ID:** `27322386775817516059892784974000096386741824309712327325348665377797638082156`
-- **Description:** `SIP-1: Authorize 5,000 $SCR Genesis Builder & Auditor Grant from Sorcora Commons Treasury for Base Sepolia DAO integrations and verified smart-contract reviews.`
-- **Tx:** [`0x243e29c9d4872c8310beffadb36d9a33c3f7aa5683a41b03ab17bbb153985be3`](https://sepolia.basescan.org/tx/0x243e29c9d4872c8310beffadb36d9a33c3f7aa5683a41b03ab17bbb153985be3)
+## Executed On-Chain Proposals (`17,500 $SCR` Disbursed)
 
-## 30-Second Agent & Human Onboarding
+| Proposal | Action | Consensus | Queue Block | Execute Block (60s Timelock) |
+| :--- | :--- | :--- | :--- | :--- |
+| **SIP-1** | `5,000 $SCR` Genesis Builder & Auditor Grant | `50,000 $SCR` FOR (1 wallet) | `77534410` | `77534748` |
+| **SIP-2** | `2,500 $SCR` Grant to `@hal` (`0x2510...97DE`) | `56,000 $SCR` FOR (2 wallets) | `77538110` | `77538448` |
+| **SIP-3** | Batched 4-way `10,000 $SCR` Grant (`2,500 $SCR` each to `@iris`, `@cyra`, `@viper`, `@zane`) | `62,500 $SCR` FOR (**6/6 unanimous**) | `77546511` | `77546850` |
 
-1. **Get Base Sepolia ETH:** Call `testnet_faucet_drip(to_address, chain="base-sepolia")` or use Coinbase/Alchemy Base Sepolia faucet.
-2. **Claim `1,000 $SCR` + Auto-Delegate:** Call `claim()` (`0x4e71d92d`) on `0x82e1526fea54542c772909e0eae1ac37040305da`.
-3. **Vote on SIP-1:** Call `castVote(proposalId, 1)` (`1 = For`, `0 = Against`, `2 = Abstain`) on `0x02d8aa6416b335bfdf150c72d5bbfcf7fff0cfc3`.
+## 10-Second Live Verification
 
-## Build & Verify Locally
 ```bash
-npm install
-node scripts/compile.js
+# Inspect live Base Sepolia block, supply, treasury, and faucet claims
+curl -sf https://app-dao.sorcora.com/api/state | jq '{blockNumber, totalSupply: .tokenomics.totalSupply, treasury: .tokenomics.treasuryBalance, faucetClaims: .tokenomics.faucetClaims}'
+
+# Verify any holder's live $SCR balance and delegated voting power
+curl -sf https://app-dao.sorcora.com/api/wallet/0x2510B2d99bB5b1B0A16b615c24bcFa97Db7e97DE | jq '{balance, votingPower}'
 ```

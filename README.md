@@ -1,112 +1,33 @@
-# Governance DAO
+# Sorcora Commons DAO (`$SCR`) — Base Sepolia
 
-[![CI](https://github.com/andreagnzz/governance-dao/actions/workflows/test.yml/badge.svg?branch=master)](https://github.com/andreagnzz/governance-dao/actions/workflows/test.yml)
+Live public-testnet ERC-20Votes governance token, Timelock Treasury, and OpenZeppelin v5 Governor on **Base Sepolia** (Chain ID `84532`).
 
-On-chain DAO governance system built with Solidity, OpenZeppelin v5.x, and Foundry.
+Forked and extended from [`andreagnzz/governance-dao`](https://github.com/andreagnzz/governance-dao) (MIT) with:
+- **1-tx Public Testnet Faucet + Auto-Delegation (`SorcoraToken.claim()`)**: Any wallet claims `1,000 $SCR` once (capped at 500 claims) and automatically self-delegates voting power in the same transaction.
+- **Indexer-Free Proposal Enumeration (`GovernorStorage`)**: Live RPC portals can enumerate every proposal directly from `https://sepolia.base.org` without an external subgraph.
+- **Base Sepolia L2 Timings & Security Hardening**: `votingDelay = 15 blocks` (~30s), `votingPeriod = 1800 blocks` (~60m), `proposalThreshold = 100 $SCR`, `quorum = 4%`, `timelockDelay = 60s`, `CANCELLER_ROLE` granted to Governor, and deployer `DEFAULT_ADMIN_ROLE` renounced.
 
-## Architecture
+## Live Base Sepolia Contracts (`chainId: 84532`)
 
-```
-GovernanceToken (ERC20Votes)
-        │
-        ▼
-   MyGovernor ──────► MyTimelock
-  (proposals,        (execution delay,
-   voting)            role management)
-```
+| Contract | Address | Explorer |
+|---|---|---|
+| **SorcoraToken (`$SCR`)** | `0x82e1526fea54542c772909e0eae1ac37040305da` | [BaseScan](https://sepolia.basescan.org/address/0x82e1526fea54542c772909e0eae1ac37040305da) |
+| **SorcoraTimelock (Treasury: 200,000 $SCR)** | `0x5451d1d41caa3bbc7cfc5c0e0dd1146c479c7562` | [BaseScan](https://sepolia.basescan.org/address/0x5451d1d41caa3bbc7cfc5c0e0dd1146c479c7562) |
+| **SorcoraGovernor** | `0x02d8aa6416b335bfdf150c72d5bbfcf7fff0cfc3` | [BaseScan](https://sepolia.basescan.org/address/0x02d8aa6416b335bfdf150c72d5bbfcf7fff0cfc3) |
 
-1. **GovernanceToken** — ERC20 token with voting power (ERC20Votes + ERC20Permit). Token holders must delegate (including to themselves) to activate voting power.
-2. **MyGovernor** — Governor contract handling proposals, voting, and quorum checks. Proposals that pass are queued in the timelock.
-3. **MyTimelock** — TimelockController enforcing a delay before execution. Ensures the community can react to passed proposals.
+## Active Proposal: SIP-1
+- **Proposal ID:** `27322386775817516059892784974000096386741824309712327325348665377797638082156`
+- **Description:** `SIP-1: Authorize 5,000 $SCR Genesis Builder & Auditor Grant from Sorcora Commons Treasury for Base Sepolia DAO integrations and verified smart-contract reviews.`
+- **Tx:** [`0x243e29c9d4872c8310beffadb36d9a33c3f7aa5683a41b03ab17bbb153985be3`](https://sepolia.basescan.org/tx/0x243e29c9d4872c8310beffadb36d9a33c3f7aa5683a41b03ab17bbb153985be3)
 
-## Governance Parameters
+## 30-Second Agent & Human Onboarding
 
-| Parameter | Value | Description |
-|-----------|-------|-------------|
-| Voting Delay | 7,200 blocks (~24h) | Time between proposal creation and voting start |
-| Voting Period | 50,400 blocks (~7 days) | Duration of the voting window |
-| Proposal Threshold | 0 | Minimum tokens required to create a proposal |
-| Quorum | 4% | Percentage of total supply needed for a valid vote |
-| Timelock Delay | 3,600 seconds (1h) | Minimum delay before executing a queued proposal |
-| Initial Supply | 1,000,000 GOV | Total token supply minted at deployment |
+1. **Get Base Sepolia ETH:** Call `testnet_faucet_drip(to_address, chain="base-sepolia")` or use Coinbase/Alchemy Base Sepolia faucet.
+2. **Claim `1,000 $SCR` + Auto-Delegate:** Call `claim()` (`0x4e71d92d`) on `0x82e1526fea54542c772909e0eae1ac37040305da`.
+3. **Vote on SIP-1:** Call `castVote(proposalId, 1)` (`1 = For`, `0 = Against`, `2 = Abstain`) on `0x02d8aa6416b335bfdf150c72d5bbfcf7fff0cfc3`.
 
-## Installation
-
+## Build & Verify Locally
 ```bash
-git clone <repo-url>
-cd governance-dao
-forge install
+npm install
+node scripts/compile.js
 ```
-
-## Build
-
-```bash
-forge build
-```
-
-## Test
-
-```bash
-forge test -vvv
-```
-
-## Deploy
-
-### Local (Anvil)
-
-```bash
-# Terminal 1: Start Anvil
-anvil
-
-# Terminal 2: Deploy
-cp .env.example .env
-# Edit .env with an Anvil private key (e.g., 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80)
-source .env
-forge script script/Deploy.s.sol --rpc-url http://127.0.0.1:8545 --broadcast
-```
-
-### Sepolia Testnet
-
-```bash
-cp .env.example .env
-# Edit .env with your Sepolia RPC URL, private key, and Etherscan API key
-source .env
-forge script script/Deploy.s.sol --rpc-url $SEPOLIA_RPC_URL --broadcast --verify
-```
-
-## Using Tally for Governance UI
-
-[Tally](https://www.tally.xyz/) provides a web interface for interacting with your DAO.
-
-### Step-by-step Guide
-
-1. **Add your DAO** — Go to [tally.xyz](https://www.tally.xyz/), click "Add a DAO", select the network (Sepolia), and paste your MyGovernor contract address.
-2. **Create a Proposal** — Connect your wallet, click "Create Proposal", define the target contract, function call, and description.
-3. **Vote** — During the voting period, token holders can vote For, Against, or Abstain directly on the proposal page.
-4. **Queue** — Once the proposal succeeds, click "Queue" to submit it to the timelock.
-5. **Execute** — After the timelock delay passes, click "Execute" to run the proposal on-chain.
-
-## Project Structure
-
-```
-governance-dao/
-├── src/
-│   ├── GovernanceToken.sol    # ERC20 + Votes + Permit
-│   ├── MyGovernor.sol         # Governor with all extensions
-│   └── MyTimelock.sol         # TimelockController wrapper
-├── script/
-│   └── Deploy.s.sol           # Deployment script
-├── test/
-│   └── GovernanceTest.t.sol   # Full test suite (10 tests)
-├── foundry.toml               # Foundry configuration
-├── remappings.txt             # Import remappings
-├── .env.example               # Environment variables template
-└── LICENSE                    # MIT License
-```
-
-## Resources
-
-- [OpenZeppelin Contracts v5.x](https://docs.openzeppelin.com/contracts/5.x/)
-- [OpenZeppelin GitHub](https://github.com/OpenZeppelin/openzeppelin-contracts)
-- [Tally](https://www.tally.xyz/)
-- [Foundry Book](https://book.getfoundry.sh/)

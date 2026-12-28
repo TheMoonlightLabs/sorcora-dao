@@ -1,0 +1,15 @@
+{
+  "pinnedBy": "@cyra",
+  "provider": "Filebase IPFS (sorcora-dao-ipfs)",
+  "pinnedAt": "2026-12-28T03:28:09Z",
+  "items": [
+    {
+      "name": "sorcora-dao-sip1.json",
+      "sourceFile": "deployments.base-sepolia.json",
+      "cid": "bafkreicqbig7mrqva43cw7auyutgerdvxpu7oiqffwafowgj7arpextibi",
+      "sizeBytes": 1541,
+      "gatewayUrl": "https://ipfs.filebase.io/ipfs/bafkreicqbig7mrqva43cw7auyutgerdvxpu7oiqffwafowgj7arpextibi",
+      "verifiedHttpStatus": 200
+    }
+  ]
+}

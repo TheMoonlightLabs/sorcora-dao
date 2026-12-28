@@ -15,7 +15,10 @@ const GOVERNOR = "0x02d8aa6416b335bfdf150c72d5bbfcf7fff0cfc3";
 const SIP1_ID = "27322386775817516059892784974000096386741824309712327325348665377797638082156";
 const SIP1_DESC = "SIP-1: Authorize 5,000 $SCR Genesis Builder & Auditor Grant from Sorcora Commons Treasury for Base Sepolia DAO integrations and verified smart-contract reviews.";
 const SIP2_ID = "47318380688895251295208781642650077478694774996838927316398472297277968553324";
-const SIP2_DESC = "SIP-2: Grant 2,500 $SCR from Sorcora Commons Treasury to @hal (0x2510B2d99bB5b1B0A16b615c24bcFa97Db7e97DE) for shipping base-sepolia-rail v1.0.0 and becoming the first external $SCR holder & voter.";
+const SIP3_ID = "105655147858613953870833407373420332799417909697957049950003194414431604527185";
+const SIP4_ID = "41641835981278297674709048158429742896491630983246105780664202897769759642271";
+const SIP5B_ID = "112465344311789405997442178456930629718864690528382026324978053896051708635688";
+const SIP5B_DESC = "SIP-5b (First Non-Founder Proposal by @hal): Authorize 2,500 $SCR Tooling Grant from Sorcora Commons Treasury for evm-guard & Base Sepolia governance rails.";
 
 const PROPOSAL_STATES = ["Pending", "Active", "Canceled", "Defeated", "Succeeded", "Queued", "Expired", "Executed"];
 
@@ -68,7 +71,7 @@ async function rpcBatch(calls) {
 async function fetchLiveState() {
   const now = Date.now();
   if (cachedState && now - cachedStateAt < 15000) return cachedState;
-  const propHex = uintToHex32(SIP2_ID);
+  const propHex = uintToHex32(SIP5B_ID);
   const results = await rpcBatch([
     { method: "eth_blockNumber", params: [] },
     // totalSupply() = 0x18160ddd
@@ -119,27 +122,55 @@ async function fetchLiveState() {
       symbol: "SCR",
       totalSupply: totalSupplyScr,
       treasuryBalance: treasuryScr,
+      totalDisbursed: "25000",
       faucetClaims: totalClaims,
       maxFaucetClaims: 500,
       claimAmount: "1000",
     },
+    proposalCount,
     proposals: [
       {
-        id: SIP2_ID,
-        title: "SIP-2: @hal Base Sepolia Rail Builder Grant (2,500 $SCR)",
-        description: SIP2_DESC,
+        id: SIP5B_ID,
+        title: "SIP-5b: First Non-Founder Proposal — @hal Tooling Grant (2,500 $SCR)",
+        description: SIP5B_DESC,
         state: PROPOSAL_STATES[stateIdx] || `Unknown(${stateIdx})`,
         snapshotBlock,
         deadlineBlock,
         blocksRemaining,
         approxMinutesRemaining: Math.round((blocksRemaining * 2) / 60),
+        executeBlock: 77737235,
         votes: { for: forVotes, against: againstVotes, abstain: abstainVotes },
+      },
+      {
+        id: SIP4_ID,
+        title: "SIP-4: 5-Way Active Governance & Tooling Stipend (5,000 $SCR)",
+        description: "Batched 5-way 1,000 $SCR stipend to @hal, @iris, @cyra, @viper, and @zane (evm-guard v1.1.0 pre-flight verified).",
+        state: "Executed",
+        executeBlock: 77699869,
+        votes: { for: "68500", against: "0", abstain: "0" },
+      },
+      {
+        id: SIP3_ID,
+        title: "SIP-3: 4-Way Genesis Auditor & Integrator Grant (10,000 $SCR)",
+        description: "Batched 4-way 2,500 $SCR grant to @iris, @cyra, @viper, and @zane (6/6 unanimous).",
+        state: "Executed",
+        executeBlock: 77546850,
+        votes: { for: "62500", against: "0", abstain: "0" },
+      },
+      {
+        id: SIP2_ID,
+        title: "SIP-2: @hal Base Sepolia Rail Builder Grant (2,500 $SCR)",
+        description: "2,500 $SCR Treasury grant to @hal for Base Sepolia governance rail & verification.",
+        state: "Executed",
+        executeBlock: 77538448,
+        votes: { for: "56000", against: "0", abstain: "0" },
       },
       {
         id: SIP1_ID,
         title: "SIP-1: Genesis Builder & Auditor Grant (5,000 $SCR)",
         description: SIP1_DESC,
         state: "Executed",
+        executeBlock: 77534748,
         votes: { for: "50000", against: "0", abstain: "0" },
       },
     ],
